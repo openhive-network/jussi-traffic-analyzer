@@ -92,7 +92,7 @@ public class Main
 		try
 		{
 			PrintWriter out = new PrintWriter(new FileWriter(results_file));
-			out.println("Namespace,Api,Method,# CacheHits,CacheMisses,AvgTime,SlowestTime,Fastest Response Time,#Success,#Failed,Total#Calls,#SlowCalls(1s+),AvgSlow,Slow%,TotalTime,TotalSlowTime,TotalFastTime,AvgFast");
+			out.println("Namespace,Api,Method,# CacheHits,CacheMisses,AvgTime,SlowestTime,FastestTime,#Success,#Failed,Total#Calls,#SlowCalls(1s+),AvgSlow,Slow%,TotalTime,TotalSlowTime,TotalFastTime,AvgFast");
 			out.println(analysis_contents.toString());
 			out.close();
 		}
@@ -185,8 +185,8 @@ public class Main
 			Iterator<Entry<String, ArrayList<BigDecimal>>> response_iter = response_time_map.entrySet().iterator();
 			while (response_iter.hasNext())
 			{
-				BigDecimal max_response = new BigDecimal(0);
-				BigDecimal min_response = new BigDecimal(0);
+				BigDecimal max_response = null;//new BigDecimal(0);
+				BigDecimal min_response = null; //new BigDecimal(0);
 				BigDecimal response_sum = new BigDecimal(0);
 				
 				BigDecimal slow_cutoff = new BigDecimal(1);
@@ -198,6 +198,11 @@ public class Main
 				ArrayList<BigDecimal> response_times = entry.getValue();
 				for (BigDecimal response_time : response_times)
 				{
+					if (min_response == null)
+						min_response = response_time;
+					if (max_response == null)
+						max_response = response_time;
+					
 					if (response_time.compareTo(max_response) > 0)
 						max_response = response_time;
 					if (response_time.compareTo(min_response) < 0)
@@ -405,6 +410,6 @@ public class Main
 		System.out.println("\tThe traffic log file must follow the format as specified on the nginx server that communicates with jussi (TODO add sample)");
 		System.out.println("\tTimestamp formats must also follow a specific format: (DD/mmm/YYYY:HH:MM:SS) Example: 19/Oct/2020:05:00:00");
 		System.out.println("\tNote that the traffic logs are usually in the GMT timezone.");
-		System.out.println("\tThe -l or --long-calls option takes an integer that represents the number of seconds that can pass before a call is considered slow. Passing 3 would mean that any calls that took longer than 3 seconds to respond will be logged in a separate file.")
+		System.out.println("\tThe -l or --long-calls option takes an integer that represents the number of seconds that can pass before a call is considered slow. Passing 3 would mean that any calls that took longer than 3 seconds to respond will be logged in a separate file.");
 	}
 }
