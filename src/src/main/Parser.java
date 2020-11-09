@@ -145,7 +145,7 @@ public class Parser
 		}
 	}
 	
-	public void parse(String filename, String start_time, int long_call_limit_in_seconds)
+	public void parse(String filename, String start_time, int long_call_limit_in_seconds, ArrayList<String> call_filter)
 	{
 		System.out.println("--INFO-- Starting parsing");
 		int records_parsed = 0;
@@ -194,6 +194,19 @@ public class Parser
 					continue;
 				}
 				ls.close();
+				
+				boolean should_skip = false;
+				for (String filter : call_filter)
+				{
+					if (method.contains(filter))
+					{
+						should_skip = true;
+						break;
+					}
+				}
+				
+				if (should_skip)
+					continue;
 				
 				if (method.contains("get_account_posts") && parameters.contains("replies"))
 				{

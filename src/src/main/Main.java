@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.io.*;
 import java.util.Map.Entry;
 import java.util.Date;
+import java.util.Scanner;
 
 public class Main 
 {
@@ -23,6 +24,7 @@ public class Main
 		
 		String input_file = "", output_directory = "", start_time = "", end_time = "";
 		int long_call_limit_in_seconds = 0;
+		ArrayList<String> calls_to_ignore = new ArrayList<>();
 		for (int i = 0; i < args.length; i++)
 		{
 			String arg = args[i];
@@ -50,6 +52,33 @@ public class Main
 			{
 				long_call_limit_in_seconds = Integer.valueOf(args[i+1]);
 				i++;
+			}
+			else if (arg.contentEquals("-f") || arg.contentEquals("--filter-calls"))
+			{
+				String filter_string = args[i+1];
+				if (filter_string.indexOf(',') > 0)
+				{
+					try
+					{
+						Scanner s = new Scanner(filter_string);
+						s.useDelimiter(",");
+						while (s.hasNext())
+						{
+							String call = s.next();
+							calls_to_ignore.add(call);
+						}
+						s.close();
+					}
+					catch (Exception ex)
+					{
+						System.err.println("--ERROR-- Caught an exception trying to parse --filter-calls argument:");
+						ex.printStackTrace(System.err);
+					}
+				}
+				else
+				{
+					calls_to_ignore.add(filter_string);
+				}
 			}
 			else if (arg.contentEquals("-h")|| arg.contentEquals("--help"))
 			{
@@ -83,7 +112,7 @@ public class Main
 		}
 		
 		//Parse the truncated file
-		parser.parse(truncated_file_path, start_time, long_call_limit_in_seconds);
+		parser.parse(truncated_file_path, start_time, long_call_limit_in_seconds, calls_to_ignore);
 		
 		//Analyze the data
 		StringBuilder analysis_contents = _analyzeResults(parser);
@@ -404,6 +433,7 @@ public class Main
 		System.out.println("\t-s --start-time\t timestamp to start analyzing log entries -- Required");
 		System.out.println("\t-e --end-time\t timestamp to stop analyzing log entries at -- Required");
 		System.out.println("\t-l --long-calls\t saves a separate report of any calls over the given limit in seconds -- Optional");
+		System.out.println("\t-f --filter-calls <comma separated list of calls to ignore>\t ignore this list of calls when analyzing data");
 		System.out.println("\t-h --help\tPrint this message and exit");
 		System.out.println();
 		System.out.println();
