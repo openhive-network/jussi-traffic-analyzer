@@ -229,7 +229,7 @@ public class Parser
 					count++;
 					_slow_calls_map.put(method, count);
 					
-					String full_call = method + "\t" + parameters + "\t\t" + upstream_response_time;
+					String full_call = time + "\t" + method + "\t" + parameters + "\t\t" + upstream_response_time;
 					_long_calls.add(full_call);
 				}
 				_method_to_response_time_map.put(method, response_times);
