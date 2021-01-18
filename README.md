@@ -21,16 +21,20 @@ Providing no arguments or passing -h or --help will cause the tool to print the 
 
 <b>Notes about Nginx Log File:</b>
 
-The tool expects the log file to follow the format:
+The tool expects the log file to follow a specific format. Add the following lines near the top of your nginx configuration file (on linux this is found at <b>/etc/nginx/sites-available/default</b>):
 ```
-$remote_user || [$time_local] || "$request" || '
-$status || $body_bytes_sent || "$http_referer" || '
-"$http_user_agent" || "$http_x_forwarded_for" || '
-"$upstream_http_x_jussi_cache_hit" || "$upstream_http_x_jussi_namespace" || '
-"$upstream_http_x_jussi_api" || "$upstream_http_x_jussi_method" || "$upstream_http_x_jussi_params" || '
-'$upstream_connect_time || $upstream_response_time';
+log_format api_log '$remote_addr - $remote_user || [$time_local] || "$request" || '
+                                '$status || $body_bytes_sent || "$http_referer" || '
+                                '"$http_user_agent" || "$http_x_forwarded_for" || '
+                                '"$upstream_http_x_jussi_cache_hit" || "$upstream_http_x_jussi_namespace" || '
+                                '"$upstream_http_x_jussi_api" || "$upstream_http_x_jussi_method" || "$upstream_http_x_jussi_params" || '
+                                '$upstream_connect_time || $upstream_response_time';
 ```
-This is the current logging configuration for the nginx server that sits in front of the production Jussi instance.
+
+and then down in the server section of the file add the line:
+```
+access_log /var/log/jussi/access.log api_log buffer=32k flush=5s;
+```
 
 <b>Do an Analysis</b>
 
